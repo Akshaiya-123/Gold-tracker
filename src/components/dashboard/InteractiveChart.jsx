@@ -3,7 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ArrowUpRight, ArrowDownRight, RefreshCw, Calendar, TrendingUp } from '../icons';
 import { formatINR, formatPercentage } from '../../lib/constants';
-import { generateChartData } from '../../lib/mockData';
+import { api } from '../../lib/api';
 
 const TIMEFRAMES = [
   { id: '24h', label: '24H' },
@@ -27,13 +27,17 @@ export const InteractiveChart = ({
   const svgRef = useRef(null);
 
   useEffect(() => {
+    let active = true;
     setIsLoading(true);
-    const timer = setTimeout(() => {
-      const data = generateChartData(metal, purity, timeframe);
-      setChartData(data);
-      setIsLoading(false);
-    }, 150);
-    return () => clearTimeout(timer);
+    api.getHistoricalData(metal, purity, timeframe).then((data) => {
+      if (active) {
+        setChartData(Array.isArray(data) ? data : []);
+        setIsLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
   }, [metal, purity, timeframe]);
 
   const prices = chartData.map((d) => d.price);

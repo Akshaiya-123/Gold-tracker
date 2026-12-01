@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Clock,
   Download,
@@ -12,14 +12,28 @@ import {
 } from '../icons';
 import { Button } from '../ui/Button';
 import { formatINR, formatPercentage } from '../../lib/constants';
-import { generateChartData } from '../../lib/mockData';
+import { api } from '../../lib/api';
 
 export const PriceHistoryTable = () => {
   const [metal, setMetal] = useState('gold');
   const [purity, setPurity] = useState('24K');
   const [timeframe, setTimeframe] = useState('30d');
+  const [historyData, setHistoryData] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const historyData = generateChartData(metal, purity, timeframe);
+  useEffect(() => {
+    let active = true;
+    setIsLoading(true);
+    api.getHistoricalData(metal, purity, timeframe).then((data) => {
+      if (active) {
+        setHistoryData(Array.isArray(data) ? data : []);
+        setIsLoading(false);
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [metal, purity, timeframe]);
 
   // Calculate day-over-day changes
   const tableRows = historyData.map((item, index) => {
@@ -139,7 +153,20 @@ export const PriceHistoryTable = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs">
-              {tableRows.map((row, idx) => {
+              {isLoading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                    Loading historical price records...
+                  </td>
+                </tr>
+              ) : tableRows.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 text-center text-slate-400">
+                    No historical price records found for this filter.
+                  </td>
+                </tr>
+              ) : (
+                tableRows.map((row, idx) => {
                 const isPositive = row.diff >= 0;
                 return (
                   <tr key={idx} className="hover:bg-slate-50 transition-colors">
@@ -174,7 +201,8 @@ export const PriceHistoryTable = () => {
                     </td>
                   </tr>
                 );
-              })}
+              })
+              )}
             </tbody>
           </table>
         </div>

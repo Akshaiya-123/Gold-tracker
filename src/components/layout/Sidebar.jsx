@@ -23,7 +23,14 @@ const NAV_ITEMS = [
   { id: 'profile', label: 'Profile', icon: User },
 ];
 
-export const Sidebar = ({ activeTab, onSelectTab, unreadCount = 0, isMobileOpen = false, onCloseMobile }) => {
+export const Sidebar = ({
+  activeTab,
+  onSelectTab,
+  unreadCount = 0,
+  isMobileOpen = false,
+  onCloseMobile,
+  backendStatus = { apiOnline: false, dbConnected: false },
+}) => {
   return (
     <>
       {/* Mobile Backdrop */}
@@ -55,16 +62,29 @@ export const Sidebar = ({ activeTab, onSelectTab, unreadCount = 0, isMobileOpen 
           </div>
         </div>
 
-        {/* Live Market Status Pill */}
-        <div className="mx-4 my-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800">
+        {/* Live Market & Backend Status Pill */}
+        <div className="mx-4 my-4 p-3 rounded-xl bg-slate-900/80 border border-slate-800 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-400">Market Status</span>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-subtle" />
-              MCX Live
+            <span className="text-xs font-medium text-slate-400">Backend API</span>
+            {backendStatus.apiOnline ? (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-400">
+                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-subtle" />
+                Connected
+              </span>
+            ) : (
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-amber-400">
+                <span className="w-2 h-2 rounded-full bg-amber-400" />
+                Local Mode
+              </span>
+            )}
+          </div>
+          <div className="flex items-center justify-between text-[11px]">
+            <span className="text-slate-400">MongoDB</span>
+            <span className={backendStatus.dbConnected ? 'text-emerald-400 font-medium' : 'text-amber-400 font-medium'}>
+              {backendStatus.dbConnected ? 'Synced' : 'Cached Fallback'}
             </span>
           </div>
-          <p className="text-[11px] text-slate-400 mt-1">IBJA Benchmark Rates</p>
+          <p className="text-[10px] text-slate-500 pt-0.5">IBJA / MCX Spot Rates</p>
         </div>
 
         {/* Navigation Items */}

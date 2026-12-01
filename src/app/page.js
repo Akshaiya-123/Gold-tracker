@@ -46,6 +46,7 @@ export default function Home() {
   const [watchlist, setWatchlist] = useState([]);
   const [user, setUser] = useState(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [backendStatus, setBackendStatus] = useState({ apiOnline: false, dbConnected: false });
 
   // Modal States
   const [isAlertModalOpen, setIsAlertModalOpen] = useState(false);
@@ -60,8 +61,9 @@ export default function Home() {
   // Load initial data
   const loadData = useCallback(async () => {
     try {
-      const [currentPrices, currentAlerts, currentNotifs, currentUser, currentWatchlist] =
+      const [health, currentPrices, alertsRes, currentNotifs, currentUser, currentWatchlist] =
         await Promise.all([
+          api.checkBackendHealth(),
           api.getCurrentPrices(),
           api.getAlerts(),
           api.getNotifications(),
@@ -69,8 +71,12 @@ export default function Home() {
           api.getWatchlist(),
         ]);
 
+      setBackendStatus({
+        apiOnline: !!health?.online,
+        dbConnected: !!alertsRes?.dbConnected,
+      });
       setPrices(currentPrices);
-      setAlerts(currentAlerts);
+      setAlerts(alertsRes?.data || []);
       setNotifications(currentNotifs);
       setUser(currentUser);
       setWatchlist(currentWatchlist);
@@ -330,6 +336,7 @@ export default function Home() {
         unreadCount={unreadCount}
         isMobileOpen={isMobileMenuOpen}
         onCloseMobile={() => setIsMobileMenuOpen(false)}
+        backendStatus={backendStatus}
       />
 
       {/* Main Content Area */}
